@@ -191,16 +191,17 @@ When adding features or making changes:
 
 ## Release Process
 
-Releases are handled by maintainers:
+Releases are handled by maintainers. The chart and the operator move in lockstep: `version` and `appVersion` in `charts/cloudflare-zero-trust-operator/Chart.yaml` are always the same number, and the operator image is tagged with it. Any change that ships, operator code or chart only, bumps both (from 0.3.4 on).
 
-1. Update `VERSION` file
-2. Update `CHANGELOG.md`
-3. Create and push a git tag:
+1. In the pull request, set `version` and `appVersion` in `Chart.yaml` to the new version, e.g. `0.3.5` and `"0.3.5"`.
+2. Merge it. The **Release Helm Chart** workflow publishes the chart to `oci://ghcr.io/wheetazlab/charts` (and to the GitHub Pages repository until 2027-02-26).
+3. Right after, tag the same commit with that version and push the tag; the **Build and Push Operator Image** workflow builds `ghcr.io/wheetazlab/cloudflare-zero-trust-operator:<version>`, the image the chart deploys by default:
    ```bash
-   git tag -a v0.2.0 -m "Release v0.2.0"
-   git push origin v0.2.0
+   git tag v0.3.5
+   git push origin v0.3.5
    ```
-4. GitHub Actions will automatically build and push the container image
+
+A published version is never republished with different contents: fix forward with the next version.
 
 ## Questions?
 

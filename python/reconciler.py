@@ -166,6 +166,10 @@ def reconcile_httproute(
     # annotations. Writing a timestamp annotation on every reconcile would
     # cause kopf to fire an UPDATE event, which would re-trigger the handler
     # in an infinite loop. The timestamp lives in the state ConfigMap only.
+    # Status annotations this reconcile no longer writes (e.g. accessAppId
+    # after the template drops Access) are removed: the patch is a merge, so
+    # they would otherwise stay on the route pointing at deleted resources.
+    result_annotations.update(_stale_status_annotations(annotations, result_annotations))
     try:
         k8s.patch_httproute_annotations(namespace, name, result_annotations)
     except Exception as exc:
@@ -560,6 +564,23 @@ STATUS_ANNOTATIONS = (
 )
 
 
+def _stale_status_annotations(
+    current: dict[str, str],
+    written: dict[str, str] | None = None,
+) -> dict[str, None]:
+    """Status annotations on the route that are not in *written*, mapped to None.
+
+    In a merge patch a None value deletes the annotation.
+    """
+    written = written or {}
+    return {
+        f"{ANNOTATION_PREFIX}{key}": None
+        for key in STATUS_ANNOTATIONS
+        if f"{ANNOTATION_PREFIX}{key}" in current
+        and f"{ANNOTATION_PREFIX}{key}" not in written
+    }
+
+
 def disable_httproute(
     name: str,
     namespace: str,
@@ -579,11 +600,7 @@ def disable_httproute(
                  namespace, name)
         delete_httproute_resources(name, namespace, log)
 
-    stale = {
-        f"{ANNOTATION_PREFIX}{key}": None
-        for key in STATUS_ANNOTATIONS
-        if f"{ANNOTATION_PREFIX}{key}" in annotations
-    }
+    stale = _stale_status_annotations(annotations)
     if not stale:
         return
     try:

@@ -22,6 +22,7 @@ from config import (
 )
 import cloudflare_api as cfapi
 import k8s_helpers as k8s
+import log_levels
 
 logger = logging.getLogger("cfzt.reconciler")
 
@@ -68,6 +69,7 @@ def reconcile_httproute(
             f"'{namespace}' or '{op_ns}'",
             delay=30,
         )
+    log_levels.use_tenant(tenant)
 
     # --- Template lookup (HTTPRoute namespace, then operator namespace) ---
     per_route_tpl_name = annotations.get(f"{ANNOTATION_PREFIX}template")
@@ -496,6 +498,7 @@ def delete_httproute_resources(
     tenant = k8s.get_tenant(tenant_name, tenant_ns) if tenant_name else None
     if not tenant and tenant_name and tenant_ns != op_ns:
         tenant = k8s.get_tenant(tenant_name, op_ns)
+    log_levels.use_tenant(tenant)
 
     if not tenant:
         log.warning(

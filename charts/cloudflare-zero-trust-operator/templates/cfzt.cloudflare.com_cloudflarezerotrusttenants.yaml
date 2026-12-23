@@ -70,7 +70,7 @@ spec:
                       default: token
                 logLevel:
                   type: string
-                  description: Log level for reconciliation of this tenant (DEBUG, INFO, WARNING, ERROR)
+                  description: Log level for this tenant's routes (DEBUG, INFO, WARNING, ERROR). The operator logs them at this level or LOG_LEVEL, whichever is more verbose.
                   default: "INFO"
                   enum:
                     - DEBUG

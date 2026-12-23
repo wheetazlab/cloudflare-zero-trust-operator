@@ -6,12 +6,14 @@ export WATCH_NAMESPACES="${WATCH_NAMESPACES:-}"
 export LOG_LEVEL="${LOG_LEVEL:-INFO}"
 export OPERATOR_NAMESPACE="${OPERATOR_NAMESPACE:-cloudflare-zero-trust}"
 
-# Map LOG_LEVEL to Python logging levels for kopf
+# Map LOG_LEVEL to kopf's flags. kopf sets the root logger, so its level
+# covers every library: --verbose or --debug is DEBUG (every Kubernetes API
+# request from urllib3 is logged), no flag is INFO, --quiet is WARNING.
 case "${LOG_LEVEL}" in
     DEBUG)   KOPF_VERBOSE="--verbose --debug" ;;
     WARNING) KOPF_VERBOSE="--quiet" ;;
     ERROR)   KOPF_VERBOSE="--quiet" ;;
-    *)       KOPF_VERBOSE="--verbose" ;;
+    *)       KOPF_VERBOSE="" ;;
 esac
 
 # Display startup banner

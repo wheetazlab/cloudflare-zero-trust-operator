@@ -126,13 +126,15 @@ Set via the `LOG_LEVEL` environment variable (or `operator.logLevel` in Helm val
 | Level | kopf Flags | What You See |
 |-------|-----------|--------------|
 | `DEBUG` | `--verbose --debug` | Everything: K8s API calls, handler args, settings merge details |
-| `INFO` | `--verbose` | Reconcile actions, resource create/update/delete, skip notices |
+| `INFO` | none | Reconcile actions, resource create/update/delete, skip notices |
 | `WARNING` | `--quiet` | Warnings and errors only (tenant not found, credential failures) |
 | `ERROR` | `--quiet` | Errors only |
 
 ### Per-Tenant Log Level
 
-Each `CloudflareZeroTrustTenant` CR has a `spec.logLevel` field. This is defined in the CRD but does not currently override the global log level at the handler level — it's reserved for future use.
+Each `CloudflareZeroTrustTenant` CR has a `spec.logLevel` field (default `INFO`). While the operator works on that tenant's routes (reconcile, disable, delete, orphan cleanup), its messages are logged at whichever of `spec.logLevel` and the global level is more verbose. Set a tenant to `DEBUG` to debug its routes without turning on DEBUG for the whole operator.
+
+A tenant can only make logging more verbose than the global level, not quieter. The level covers the operator's own loggers (`kopf.objects` and `cfzt.*`); library loggers such as urllib3 stay at the global level.
 
 ### Key Log Prefixes
 

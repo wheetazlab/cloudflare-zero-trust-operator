@@ -298,7 +298,7 @@ spec:
   credentialRef:
     name: cfzt-api-token          # Secret containing the API token
     key: token                    # Key within the Secret (default: "token")
-  logLevel: INFO                  # Per-tenant log level
+  logLevel: INFO                  # Per-tenant log level (more verbose than LOG_LEVEL only)
 ```
 
 **Short names:** `cfzt`, `cfzttenant`
@@ -748,7 +748,7 @@ kubectl get configmap cfzt-{namespace}-{name} -n cloudflare-zero-trust -o yaml
 
 #### Increasing log verbosity
 
-Set `operator.logLevel: DEBUG` in your Helm values, or edit the deployment's `LOG_LEVEL` env var directly. Debug level enables kopf's verbose + debug output.
+Set `operator.logLevel: DEBUG` in your Helm values, or edit the deployment's `LOG_LEVEL` env var directly. Debug level enables kopf's verbose + debug output, including every Kubernetes API request. To debug only one tenant's routes, set `spec.logLevel: DEBUG` on that `CloudflareZeroTrustTenant` instead.
 
 ### Useful Commands
 

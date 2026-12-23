@@ -484,6 +484,7 @@ Represents a Cloudflare account + tunnel. All namespace-scoped resources referen
 | `spec.credentialRef.name` | ✓ | Name of the Secret holding the API token |
 | `spec.credentialRef.key` | | Key inside the Secret (default: `token`) |
 | `spec.zoneId` | | Cloudflare Zone ID — required for automatic DNS management (CNAME in tunnel mode, A record in dns-only mode) |
+| `spec.logLevel` | | Log level for this tenant's routes (default: `INFO`). Raises verbosity above `operator.logLevel`, never lowers it |
 
 > Origin URL, TLS settings, and Access defaults are configured in a `CloudflareZeroTrustTemplate` named `base-<tenant-name>`, not on the tenant CR. See [Base template and configuration hierarchy](#base-template-and-configuration-hierarchy).
 

@@ -8,14 +8,17 @@ runs via a timer on each CloudflareZeroTrustTenant resource.
 """
 from __future__ import annotations
 
+import contextvars
 import logging
 import os
 
 import kopf
 
+import log_levels
 import reconciler
 
 logger = logging.getLogger("cfzt.operator")
+log_levels.install()
 
 # ---------------------------------------------------------------------------
 # Namespace filtering
@@ -158,7 +161,10 @@ def on_template_update(
             name, rt_ns, rt_name,
         )
         try:
-            reconciler.reconcile_httproute(rt_name, rt_ns, route, logger)
+            # Own context per route: each reconcile sets its tenant's log level.
+            contextvars.copy_context().run(
+                reconciler.reconcile_httproute, rt_name, rt_ns, route, logger,
+            )
             matched += 1
         except Exception:
             logger.exception(
@@ -180,10 +186,12 @@ def on_template_update(
     initial_delay=60,
 )
 def orphan_cleanup(
+    body: dict,
     name: str,
     namespace: str,
     logger: logging.Logger,
     **_,
 ) -> None:
     """Scan for state ConfigMaps whose HTTPRoute no longer exists."""
+    log_levels.use_tenant(body)
     reconciler.cleanup_orphaned_states(name, logger)
